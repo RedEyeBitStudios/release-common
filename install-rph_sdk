@@ -1,9 +1,45 @@
-#!/usr/bin/env bash
+#!/usr/bin/env python3
+import os
+import sys
+import subprocess
+from urllib.request import urlretrieve
+from urllib.request import urlopen
+from getpass import getpass
 
-#set -euo pipefail
+SUDOER_PASSWD : str = ""
+while SUDOER_PASSWD == "":
+    SUDOER_PASSWD = getpass("sudo password: ")
+INSTALL_DIR : str = "/opt"
+LATEST_PKG_URL : str = "https://storage.googleapis.com/red_eye_bit_studios-public/releases/rph_sdk-latest"
 
-#SDK_FILE_NAME="rph_sdk-0.2.0-x86_64"
-#cd /tmp
-#wget "https://storage.googleapis.com/red_eye_bit_studios-public/releases/${SDK_FILE_NAME}.7z"
-#sudo 7z x "-l -o/opt/${SDK_FILE_NAME}" "${SDK_FILE_NAME}.7z"
-#printf 'RPH_SDK_PATH="/opt/%s"\n' "${SDK_FILE_NAME}" | sudo tee -a /etc/environment
+if not os.path.exists(INSTALL_DIR):
+    print("Lack of /opt directory.")
+    sys.exit(0)
+
+print("Fetching latest RPH-SDK version...")
+def get_pkg_name() -> str:
+    with urlopen(LATEST_PKG_URL, timeout=30) as resp:
+        data : bytes = resp.read()
+        return data.decode().strip()
+
+PKG_NAME = get_pkg_name()
+PKG_URL : str = f"https://storage.googleapis.com/red_eye_bit_studios-public/releases/{PKG_NAME}.7z"
+
+print(f"Selected package: {PKG_NAME}")
+if os.path.exists(f"{INSTALL_DIR}/{PKG_NAME}"):
+    print(f"{PKG_NAME} is already installed. Aborting...")
+    sys.exit(0)
+
+print("Downloading...")
+urlretrieve(PKG_URL, f"/tmp/{PKG_NAME}.7z")
+print("Unpacking...")
+subprocess.run(args=f"7z x -o/opt/{PKG_NAME} /tmp/{PKG_NAME}.7z -bso0", check=True, shell=True)
+print(f"Registering RPH_SDK_PATH environment variable...")
+subprocess.run(args=["sudo", "-S", "-v", "-p", ""], input=f"{SUDOER_PASSWD}\n".encode(), check=True)
+subprocess.run(
+    args=["sudo", "-n", "tee", "-a", "/etc/environment"],
+    input=f"RPH_SDK_PATH={INSTALL_DIR}/{PKG_NAME}\n",
+    text=True,
+    check=True
+)
+print("Done.")
