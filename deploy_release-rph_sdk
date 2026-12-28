@@ -98,17 +98,18 @@ try:
 
     build_package(TOOLCHAIN_GNULINUX_X86_64)
 
-    package_name : str = open("{}/metadata".format(build_cache_dir), "r").readline()
+    package_name : str = "rph_sdk-{}".format(open("{}/metadata".format(build_cache_dir), "r").readline())
 
-    subprocess.run(args="7z a rph_sdk-x86_64.7z *", check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
-    subprocess.run(args="mv rph_sdk-x86_64.7z /srv", check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
+    subprocess.run(args="7z a {}.7z *".format(package_name), check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
+    subprocess.run(args="mv {}.7z /srv".format(package_name), check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
     shutil.rmtree(build_cache_dir)
     shutil.rmtree(OUTPUT_DIR)
 
     os.chdir("/tmp")
     pkg_meta_file_name = "rph_sdk-latest"
-    open(pkg_meta_file_name, "w").write("rph_sdk-{}".format(package_name))
+    open(pkg_meta_file_name, "w").write(package_name)
     subprocess.run(args="gcloud storage cp {} gs://red_eye_bit_studios-public/releases".format(pkg_meta_file_name), check=True, text=True, shell=True)
+    subprocess.run(args="gcloud storage cp {}.7z gs://red_eye_bit_studios-public/releases".format(package_name), check=True, text=True, shell=True, cwd="/srv")
 
 except subprocess.CalledProcessError:
     print("Couldn't clone RPH-SDK repository.")
