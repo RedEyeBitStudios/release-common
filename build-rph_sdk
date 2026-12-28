@@ -38,6 +38,8 @@ OUTPUT_DIR : str = "/srv/rph-sdk"
 def build_package(target : ToolchainInfo):
     sys_root_dir : str = "{}/{}".format(OUTPUT_DIR, target.target)
     lib_dir = "{}/lib".format(sys_root_dir)
+
+    os.mkdir(sys_root_dir)
     os.mkdir(lib_dir)
 
 
@@ -53,8 +55,7 @@ def build_package(target : ToolchainInfo):
             "-DCMAKE_TOOLCHAIN_FILE={}".format(target.cmake_toolchain_file),
             "-DCMAKE_SYSROOT={}".format(target.cmake_sys_root),
             "-DCMAKE_CXX_COMPILER={}".format(target.cmake_cxx_compiler),
-            "-DCMAKE_C_COMPILER={}".format(target.cmake_c_compiler),
-            "-DCMAKE_ARCHIVE_OUTPUT_DIRECTORY={}".format(lib_dir)
+            "-DCMAKE_C_COMPILER={}".format(target.cmake_c_compiler)
         ],
         [
             "ninja",
@@ -74,6 +75,8 @@ def build_package(target : ToolchainInfo):
 
     for arg_set in args:
         subprocess.run(args=arg_set, check=True, text=True)
+
+    shutil.copy(src="{}/Debug/*".format(build_cache_dir), dst=lib_dir)
 
 try:
     # Pull repository updates
