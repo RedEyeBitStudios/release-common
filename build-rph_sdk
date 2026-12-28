@@ -39,7 +39,7 @@ def build_package(target : ToolchainInfo):
             "-B",
             "{}".format(build_cache_dir),
             "-G",
-            '"Ninja Multi-Config"',
+            'Ninja Multi-Config',
             "-DCMAKE_TOOLCHAIN_FILE={}".format(target.cmake_toolchain_file),
             "-DCMAKE_SYSROOT={}".format(target.cmake_sys_root),
             "-DCMAKE_CXX_COMPILER={}".format(target.cmake_cxx_compiler),
@@ -61,11 +61,9 @@ def build_package(target : ToolchainInfo):
             "build-Release.ninja"
         ]
     ]
-    os.chdir("{}".format(build_cache_dir))
+
     for arg_set in args:
-        subprocess.run(args=arg_set, check=True, stderr=sys.stdout)
-
-
+        subprocess.run(args=arg_set, check=True, stdout=sys.stdout, stderr=sys.stdout, env=os.environ | {"REL_BUILD_CACHE_DIR": "/opt/build-cache"})
 
 # Pull repository updates
 try:
@@ -73,8 +71,8 @@ try:
         subprocess.run(args=["git", "clone", "https://github.com/RedEyeBitStudios/rph-sdk.git"], check=True, stderr=sys.stdout)
 
     os.chdir("rph-sdk")
-    subprocess.run(args=["git", "fetch"], check=True, stderr=sys.stdout)
-    subprocess.run(args=["git", "pull"], check=True, stderr=sys.stdout)
+    subprocess.run(args=["git", "fetch"], check=True, stdout=sys.stdout, stderr=sys.stdout)
+    subprocess.run(args=["git", "pull"], check=True, stdout=sys.stdout, stderr=sys.stdout)
 
     build_package(TOOLCHAIN_GNULINUX_X86_64)
 
