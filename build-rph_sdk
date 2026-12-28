@@ -97,7 +97,10 @@ try:
 
     build_package(TOOLCHAIN_GNULINUX_X86_64)
 
-    subprocess.run(args="7z a rph_sdk-x86_64.7z {}/*".format(OUTPUT_DIR), check=True, text=True, shell=True)
+    subprocess.run(args="7z a rph_sdk-x86_64.7z *", check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
+    subprocess.run(args="mv rph_sdk-x86_64.7z /srv", check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
+    shutil.rmtree(build_cache_dir)
+    shutil.rmtree(OUTPUT_DIR)
 
 except subprocess.CalledProcessError:
     print("Couldn't clone RPH-SDK repository.")
