@@ -27,12 +27,20 @@ TOOLCHAIN_GNULINUX_X86_64 : ToolchainInfo = ToolchainInfo(
     cmake_cxx_compiler="/opt/x86_64-unknown-linux-gnu/bin/x86_64-unknown-linux-gnu-g++",
     cmake_c_compiler="/opt/x86_64-unknown-linux-gnu/bin/x86_64-unknown-linux-gnu-gcc",
     cmake_sys_root="/opt/x86_64-unknown-linux-gnu/x86_64-unknown-linux-gnu/sysroot",
-    cmake_toolchain_file="{}/rph-sdk/root/cmake/toolchains/x86_64-gnulinux.cmake".format(home_dir)
+    cmake_toolchain_file="{}/rph-sdk/root/cmake/toolchains/x86_64-gnulinux.cmake".format(home_dir),
+    target="x86_64-gnulinux"
 )
 
 import subprocess
 
+OUTPUT_DIR : str = "/srv/rph-sdk"
+
 def build_package(target : ToolchainInfo):
+    sys_root_dir : str = "{}/{}".format(OUTPUT_DIR, target.target)
+    lib_dir = "{}/lib".format(sys_root_dir)
+    os.mkdir(lib_dir)
+
+
     args : list[list[str]] = [
         [
             "cmake",
@@ -46,7 +54,7 @@ def build_package(target : ToolchainInfo):
             "-DCMAKE_SYSROOT={}".format(target.cmake_sys_root),
             "-DCMAKE_CXX_COMPILER={}".format(target.cmake_cxx_compiler),
             "-DCMAKE_C_COMPILER={}".format(target.cmake_c_compiler),
-            "-DCMAKE_ARCHIVE_OUTPUT_DIRECTORY={}/output/lib".format(build_cache_dir)
+            "-DCMAKE_ARCHIVE_OUTPUT_DIRECTORY={}".format(lib_dir)
         ],
         [
             "ninja",
@@ -65,16 +73,23 @@ def build_package(target : ToolchainInfo):
     ]
 
     for arg_set in args:
-        subprocess.run(args=arg_set, check=True, env=os.environ | {"REL_BUILD_CACHE_DIR": "/opt/build-cache"}, text=True)
+        subprocess.run(args=arg_set, check=True, text=True)
 
-# Pull repository updates
 try:
+    # Pull repository updates
     if not os.path.exists("rph-sdk"):
         subprocess.run(args=["git", "clone", "https://github.com/RedEyeBitStudios/rph-sdk.git"], check=True, text=True)
 
     os.chdir("rph-sdk")
     subprocess.run(args=["git", "fetch"], check=True, text=True)
     subprocess.run(args=["git", "pull"], check=True, text=True)
+
+    # Build SDK directory structure.
+    if os.path.exists(OUTPUT_DIR):
+        shutil.rmtree(OUTPUT_DIR)
+    os.mkdir(OUTPUT_DIR)
+    shutil.copytree(src="{}/rph-sdk/root/cmake".format(home_dir), dst=OUTPUT_DIR)
+    shutil.copytree(src="{}/rph-sdk/root/include".format(home_dir), dst=OUTPUT_DIR)
 
     build_package(TOOLCHAIN_GNULINUX_X86_64)
 
