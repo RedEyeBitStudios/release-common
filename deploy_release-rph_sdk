@@ -55,7 +55,8 @@ def build_package(target : ToolchainInfo):
             "-DCMAKE_TOOLCHAIN_FILE={}".format(target.cmake_toolchain_file),
             "-DCMAKE_SYSROOT={}".format(target.cmake_sys_root),
             "-DCMAKE_CXX_COMPILER={}".format(target.cmake_cxx_compiler),
-            "-DCMAKE_C_COMPILER={}".format(target.cmake_c_compiler)
+            "-DCMAKE_C_COMPILER={}".format(target.cmake_c_compiler),
+            "-DBUILD_PACKAGE_META=ON"
         ],
         [
             "ninja",
@@ -98,12 +99,16 @@ try:
     build_package(TOOLCHAIN_GNULINUX_X86_64)
 
     package_name : str = open("{}/metadata".format(build_cache_dir), "r").readline()
-    print("Package name: {}".format(package_name))
 
     subprocess.run(args="7z a rph_sdk-x86_64.7z *", check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
     subprocess.run(args="mv rph_sdk-x86_64.7z /srv", check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
     shutil.rmtree(build_cache_dir)
     shutil.rmtree(OUTPUT_DIR)
+
+    os.chdir("/tmp")
+    pkg_meta_file_name = "rph_sdk-latest"
+    open(pkg_meta_file_name, "w").write("rph_sdk-{}".format(package_name))
+    subprocess.run(args="gcloud storage cp {} gs://red_eye_bit_studios-public/releases".format(pkg_meta_file_name), check=True, text=True, shell=True, cwd="{}".format(OUTPUT_DIR))
 
 except subprocess.CalledProcessError:
     print("Couldn't clone RPH-SDK repository.")
