@@ -36,6 +36,8 @@ def build_package(target : ToolchainInfo):
     args : list[list[str]] = [
         [
             "cmake",
+            "-S",
+            ".",
             "-B",
             "{}".format(build_cache_dir),
             "-G",
@@ -63,16 +65,16 @@ def build_package(target : ToolchainInfo):
     ]
 
     for arg_set in args:
-        subprocess.run(args=arg_set, check=True, stdout=sys.stdout, stderr=sys.stdout, env=os.environ | {"REL_BUILD_CACHE_DIR": "/opt/build-cache"})
+        subprocess.run(args=arg_set, check=True, env=os.environ | {"REL_BUILD_CACHE_DIR": "/opt/build-cache"}, text=True)
 
 # Pull repository updates
 try:
     if not os.path.exists("rph-sdk"):
-        subprocess.run(args=["git", "clone", "https://github.com/RedEyeBitStudios/rph-sdk.git"], check=True, stderr=sys.stdout)
+        subprocess.run(args=["git", "clone", "https://github.com/RedEyeBitStudios/rph-sdk.git"], check=True, text=True)
 
     os.chdir("rph-sdk")
-    subprocess.run(args=["git", "fetch"], check=True, stdout=sys.stdout, stderr=sys.stdout)
-    subprocess.run(args=["git", "pull"], check=True, stdout=sys.stdout, stderr=sys.stdout)
+    subprocess.run(args=["git", "fetch"], check=True, text=True)
+    subprocess.run(args=["git", "pull"], check=True, text=True)
 
     build_package(TOOLCHAIN_GNULINUX_X86_64)
 
