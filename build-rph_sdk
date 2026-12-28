@@ -88,8 +88,8 @@ try:
     if os.path.exists(OUTPUT_DIR):
         shutil.rmtree(OUTPUT_DIR)
     os.mkdir(OUTPUT_DIR)
-    shutil.copytree(src="{}/rph-sdk/root/cmake".format(home_dir), dst=OUTPUT_DIR)
-    shutil.copytree(src="{}/rph-sdk/root/include".format(home_dir), dst=OUTPUT_DIR)
+    shutil.copytree(src="{}/rph-sdk/root/cmake".format(home_dir), dst="{}/cmake".format(OUTPUT_DIR))
+    shutil.copytree(src="{}/rph-sdk/root/include".format(home_dir), dst="{}/include".format(OUTPUT_DIR))
 
     build_package(TOOLCHAIN_GNULINUX_X86_64)
 
