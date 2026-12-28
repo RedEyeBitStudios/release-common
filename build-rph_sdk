@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+import os
+import sys
+import shutil
+
+home_dir = os.getenv("HOME")
+if home_dir is None:
+    print("No HOME directory defined.")
+    sys.exit(0)
+os.chdir(home_dir)
+
+build_cache_dir = os.getenv("REL_BUILD_CACHE_DIR")
+if build_cache_dir is None:
+    build_cache_dir = "/tmp/build-cache"
+    print("$REL_BUILD_CACHE_DIR variable not defined, falling back to '{}'".format(build_cache_dir))
+
+if not os.path.exists(build_cache_dir):
+    os.mkdir(build_cache_dir)
+else:
+    shutil.rmtree(build_cache_dir)
+    os.mkdir(build_cache_dir)
+
+
+from cpp_toolchain_info import *
+
+TOOLCHAIN_GNULINUX_X86_64 : ToolchainInfo = ToolchainInfo(
+    cmake_cxx_compiler="/opt/x86_64-unknown-linux-gnu/bin/x86_64-unknown-linux-gnu-g++",
+    cmake_c_compiler="/opt/x86_64-unknown-linux-gnu/bin/x86_64-unknown-linux-gnu-gcc",
+    cmake_sys_root="/opt/x86_64-unknown-linux-gnu/x86_64-unknown-linux-gnu/sysroot",
+    cmake_toolchain_file="{}/rph-sdk/root/cmake/toolchains/x86_64-gnulinux.cmake".format(home_dir)
+)
+
+import subprocess
+
+def build_package(target : ToolchainInfo):
+    args : list[list[str]] = [
+        [
+            "cmake",
+            "-B",
+            "{}".format(build_cache_dir),
+            "-G",
+            '"Ninja Multi-Config"',
+            "-DCMAKE_TOOLCHAIN_FILE={}".format(target.cmake_toolchain_file),
+            "-DCMAKE_SYSROOT={}".format(target.cmake_sys_root),
+            "-DCMAKE_CXX_COMPILER={}".format(target.cmake_cxx_compiler),
+            "-DCMAKE_C_COMPILER={}".format(target.cmake_c_compiler),
+            "-DCMAKE_ARCHIVE_OUTPUT_DIRECTORY={}/output/lib".format(build_cache_dir)
+        ],
+        [
+            "ninja",
+            "-C"
+            "{}".format(build_cache_dir),
+            "-f",
+            "build-Debug.ninja"
+        ],
+        [
+            "ninja",
+            "-C"
+            "{}".format(build_cache_dir),
+            "-f",
+            "build-Release.ninja"
+        ]
+    ]
+    os.chdir("{}".format(build_cache_dir))
+    for arg_set in args:
+        subprocess.run(args=arg_set, check=True, stderr=sys.stdout)
+
+
+
+# Pull repository updates
+try:
+    if not os.path.exists("rph-sdk"):
+        subprocess.run(args=["git", "clone", "https://github.com/RedEyeBitStudios/rph-sdk.git"], check=True, stderr=sys.stdout)
+
+    os.chdir("rph-sdk")
+    subprocess.run(args=["git", "fetch"], check=True, stderr=sys.stdout)
+    subprocess.run(args=["git", "pull"], check=True, stderr=sys.stdout)
+
+    build_package(TOOLCHAIN_GNULINUX_X86_64)
+
+except subprocess.CalledProcessError:
+    print("Couldn't clone RPH-SDK repository.")
+    sys.exit(0)
+except subprocess.TimeoutExpired:
+    print("Couldn't clone RPH-SDK repository.")
+    sys.exit(0)
+
+sys.exit(0)
