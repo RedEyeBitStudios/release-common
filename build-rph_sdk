@@ -76,7 +76,8 @@ def build_package(target : ToolchainInfo):
     for arg_set in args:
         subprocess.run(args=arg_set, check=True, text=True)
 
-    subprocess.run(args=["cp", "{}/Debug/*.a".format(build_cache_dir), lib_dir], check=True, text=True)
+    subprocess.run(args="cp {}/Debug/*.a {}".format(build_cache_dir, lib_dir), check=True, text=True, shell=True)
+    subprocess.run(args="cp {}/Release/*.a {}".format(build_cache_dir, lib_dir), check=True, text=True, shell=True)
 
 try:
     # Pull repository updates
