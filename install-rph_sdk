@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+#set -euo pipefail
+
+#SDK_FILE_NAME="rph_sdk-0.2.0-x86_64"
+#cd /tmp
+#wget "https://storage.googleapis.com/red_eye_bit_studios-public/releases/${SDK_FILE_NAME}.7z"
+#sudo 7z x "-l -o/opt/${SDK_FILE_NAME}" "${SDK_FILE_NAME}.7z"
+#printf 'RPH_SDK_PATH="/opt/%s"\n' "${SDK_FILE_NAME}" | sudo tee -a /etc/environment
