@@ -33,7 +33,8 @@ if os.path.exists(f"{INSTALL_DIR}/{PKG_NAME}"):
 print("Downloading...")
 urlretrieve(PKG_URL, f"/tmp/{PKG_NAME}.7z")
 print("Unpacking...")
-subprocess.run(args=f"7z x -o/opt/{PKG_NAME} /tmp/{PKG_NAME}.7z -bso0", check=True, shell=True)
+subprocess.run(args=["sudo", "-S", "-v", "-p", ""], input=f"{SUDOER_PASSWD}\n".encode(), check=True)
+subprocess.run(args=f"sudo 7z x -o/opt/{PKG_NAME} /tmp/{PKG_NAME}.7z -bso0", check=True, shell=True)
 print(f"Registering RPH_SDK_PATH environment variable...")
 subprocess.run(args=["sudo", "-S", "-v", "-p", ""], input=f"{SUDOER_PASSWD}\n".encode(), check=True)
 subprocess.run(

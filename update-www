@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+import subprocess
+import typing_extensions
+
+
+def get_remote_list(path : str) -> list[str]:
+    tmp_list = subprocess.run(args=f"gcloud storage ls gs://red_eye_bit_studios-public/{path}", check=True, text=True, shell=True, capture_output=True).stdout.splitlines()
+
+    for i in range(0, len(tmp_list)):
+        tmp_list[i] = tmp_list[i].split("/")[0]
+
+    return tmp_list
+
+
+
+articles_list = get_remote_list("www/articles")
+for article in articles_list:
+    print(article)
+#entries_list = subprocess.run(args="gcloud storage ls gs://red_eye_bit_studios-public/www/developer/rph-sdk/cpp_reference", check=True, text=True, shell=True, capture_output=True)
+#articles_list = subprocess.run(args="gcloud storage ls gs://red_eye_bit_studios-public/www/articles", check=True, text=True, shell=True, capture_output=True)
+#for entry in articles_list.stdout.splitlines():
+ #   print(entry)
