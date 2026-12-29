@@ -6,7 +6,9 @@ def get_remote_list(path : str) -> list[str]:
     tmp_list = subprocess.run(args=f"gcloud storage ls gs://red_eye_bit_studios-public/{path}", check=True, text=True, shell=True, capture_output=True).stdout.splitlines()
 
     for i in range(0, len(tmp_list)):
-        tmp_list[i] = tmp_list[i].split("/")[0]
+        tmp = tmp_list[i].split("/")
+        tmp.reverse()
+        tmp_list[i] = tmp[0]
 
     return tmp_list
 
